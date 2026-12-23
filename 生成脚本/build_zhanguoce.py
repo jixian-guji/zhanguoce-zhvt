@@ -70,27 +70,27 @@ PREAMBLE = r"""\documentclass{zhvt-classic}
   \smartclear
   \tl_set:Nn \l__zhvt_chapter_title_tl { #1 }
   \tl_set:Nn \l_tmpa_tl { #2 }
-  \addtocontents { toc } { \par \hspace { 2em } \fontsize{22pt}{27.2pt}\selectfont #1 }
+  \addtocontents { toc } { \par \hspace { 2em } \fontsize{27.2pt}{14.4mm}\selectfont #1 }
   \skip_horizontal:n { \l__zhvt_font_size_dim * 4 }
   \l_tmpa_tl
   \par
   \thispagestyle { empty }
 }
-% 篇题命令：#1=篇名（已去 vRain 序号）
-% 目录条目＝22pt 小字「篇名补至 17 字位 + 1em + 页码」，前导 0.5em；
-% 总宽 ≈ 13.6 + 17×22 + 22 + 5×22 = 519.6pt < 571.2pt（21 字列），杜绝折列。
-\NewDocumentCommand { \pian } { m } {
+% 篇题命令：#1=篇名（已去 vRain 序号）#2=目录字号前缀（仅 4 条超长篇名用 22pt 小字）
+% 目录条目＝「篇名补至 14 字位 + 1em + 页码」，沿用 class 默认 27.2pt 字号与
+% baselineskip(14.4mm)，与版框格线严格对齐居中；14+1+5=20 字 < 21 字列容量，杜绝折列。
+\NewDocumentCommand { \pian } { mm } {
   \par
   \skip_horizontal:n { \l__zhvt_font_size_dim * 2 }
   { \color{gongqianghong}\fontsize{21pt}{27.2pt}\selectfont #1 }
   \par
   \tl_set:Nn \l_tmpc_tl { #1 }
-  \int_step_inline:nn { 17 - \str_count:n { #1 } }
+  \int_step_inline:nn { 14 - \str_count:n { #1 } }
     { \tl_put_right:Nn \l_tmpc_tl { 　 } }
   \tl_set:Nx \l_tmpb_tl { \zhnum { page } }
   \tl_put_left:Nn \l_tmpb_tl { \hspace { 1em } }
   \tl_put_left:Nn \l_tmpb_tl { \l_tmpc_tl }
-  \tl_put_left:Nn \l_tmpb_tl { \par \hspace { 0.5em } \fontsize{22pt}{27.2pt}\selectfont }
+  \tl_put_left:Nn \l_tmpb_tl { \par \hspace { 0.5em } \fontsize{27.2pt}{14.4mm}\selectfont #2 }
   \addtocontents { toc } { \l_tmpb_tl }
 }
 \ExplSyntaxOff
@@ -216,7 +216,8 @@ def body_lines(part):
         vn = v["name"]
         out.append("\\juan{卷%s}{卷%s}" % (vn, vn))
         for p in v["pians"]:
-            out.append("\\pian{%s}" % p["title"])
+            toc_size = r"\fontsize{22pt}{14.4mm}\selectfont" if len(p["title"]) > 14 else ""
+            out.append("\\pian{%s}{%s}" % (p["title"], toc_size))
             nz = [x for x in p["paras"] if x]
             for k, para in enumerate(nz):
                 out.append("\\hspace*{2em}%s%s" % (para, "\\\\" if k < len(nz) - 1 else "\\par"))
